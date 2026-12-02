@@ -419,7 +419,7 @@ Item {
                 wrapMode: Text.Wrap
               }
 
-              TextField {
+              GuardedTextField {
                 id: urlField
                 width: parent.width
                 text: root.svc ? String(root.svc.config.baseUrl || "") : ""
@@ -438,7 +438,7 @@ Item {
                 wrapMode: Text.Wrap
               }
 
-              TextField {
+              GuardedTextField {
                 id: tokenField
                 width: parent.width
                 password: true
@@ -757,7 +757,7 @@ Item {
                 wrapMode: Text.Wrap
               }
 
-              TextField {
+              GuardedTextField {
                 id: langField
                 width: parent.width
                 text: root.svc ? root.svc.languages.join(", ") : ""
@@ -887,7 +887,7 @@ Item {
               width: parent.width
               height: Math.max(Style.space(36), input.implicitHeight)
 
-              TextField {
+              GuardedTextField {
                 id: input
                 anchors.left: micButton.visible ? micButton.right : parent.left
                 anchors.leftMargin: micButton.visible ? Style.spacing.sm : 0

@@ -85,6 +85,7 @@ to install:
 | `curl` | uploading the recording to Home Assistant |
 | `mpv` or `ffplay` | playing spoken answers |
 | `pactl` | listing your microphones |
+| `wl-paste` (wl-clipboard) | pasting into the plugin's fields, with a time and size limit |
 
 It needs no Python, no daemon, and no library of its own: the plugin is QML,
 and Home Assistant does the thinking, transcribing and speaking.
