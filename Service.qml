@@ -85,8 +85,8 @@ Item {
   }
 
   // The four numbers of a dotted IPv4 address written the plain way, or null.
-  // A leading zero is refused: some resolvers read 010 as octal, so
-  // "010.0.0.1" can mean 8.0.0.1.
+  // A leading zero is refused: some resolvers read such a part as octal, so
+  // the address could mean a different, public one.
   function ipv4Octets(h) {
     var m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h)
     if (!m) return null
@@ -119,8 +119,8 @@ Item {
       return /^fe[89ab][0-9a-f]:/.test(h)           // link-local
         || /^f[cd][0-9a-f]{2}:/.test(h)             // unique-local
     // A host whose last part is a number is read as an IPv4 address in some
-    // other spelling (3232235777, 0x0a000001, 10.1, 010.0.0.1), which can be
-    // public. Only the plain dotted form above is trusted.
+    // other spelling (one large number, hex, fewer than four parts, leading
+    // zeros), which can be public. Only the plain dotted form above is trusted.
     var last = h.slice(h.lastIndexOf(".") + 1)
     if (/^(0x[0-9a-f]*|\d+)$/.test(last)) return false
     if (!/^[a-z0-9.-]+$/.test(h)) return false
