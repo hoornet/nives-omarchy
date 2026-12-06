@@ -117,7 +117,7 @@ the address is checked before anything is sent:
 | Address | Accepted |
 |---|---|
 | `https://` anything | Yes. Nabu Casa, a reverse proxy, Tailscale, a LAN certificate |
-| `http://` to a private address | Yes. `192.168.x`, `10.x`, `172.16-31.x`, `127.0.0.1`, `[::1]` |
+| `http://` to a private address | Yes. `192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`, `127.0.0.1`, `[::1]`, written as the address itself. A name that only starts with those numbers, such as `10.example.com`, is a public name |
 | `http://` to `.local`, `.lan`, or a bare name | Yes. `homeassistant.local`, `homeassistant` |
 | `http://` to a public address or domain | **No.** Use `https://` for it |
 

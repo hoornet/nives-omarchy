@@ -84,19 +84,48 @@ Item {
     return host.toLowerCase()
   }
 
+  // The four numbers of a dotted IPv4 address written the plain way, or null.
+  // A leading zero is refused: some resolvers read 010 as octal, so
+  // "010.0.0.1" can mean 8.0.0.1.
+  function ipv4Octets(h) {
+    var m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h)
+    if (!m) return null
+    var out = []
+    for (var i = 1; i <= 4; i++) {
+      if (m[i].length > 1 && m[i].charAt(0) === "0") return null
+      var n = parseInt(m[i], 10)
+      if (n > 255) return null
+      out.push(n)
+    }
+    return out
+  }
+
+  // Address ranges are checked only on an address, never on the start of a
+  // name: "10.example.com" is a public hostname, not 10.0.0.0/8.
   function isLocalHost(host) {
     var h = String(host || "")
     if (!h) return false
     if (h === "localhost" || h === "::1") return true
-    if (/^127\./.test(h)) return true                          // loopback
-    if (/^10\./.test(h)) return true                           // RFC1918
-    if (/^192\.168\./.test(h)) return true                     // RFC1918
-    if (/^172\.(1[6-9]|2[0-9]|3[01])\./.test(h)) return true   // RFC1918
-    if (/^169\.254\./.test(h)) return true                     // link-local
-    if (/^fe[89ab][0-9a-f]:/i.test(h)) return true             // IPv6 link-local
-    if (/^f[cd][0-9a-f]{2}:/i.test(h)) return true             // IPv6 unique-local
+    var ip = root.ipv4Octets(h)
+    if (ip) {
+      var a = ip[0], b = ip[1]
+      return a === 127                              // loopback
+        || a === 10                                 // RFC1918
+        || (a === 192 && b === 168)                 // RFC1918
+        || (a === 172 && b >= 16 && b <= 31)        // RFC1918
+        || (a === 169 && b === 254)                 // link-local
+    }
+    if (h.indexOf(":") >= 0)                        // IPv6 (hostOf drops the brackets)
+      return /^fe[89ab][0-9a-f]:/.test(h)           // link-local
+        || /^f[cd][0-9a-f]{2}:/.test(h)             // unique-local
+    // A host whose last part is a number is read as an IPv4 address in some
+    // other spelling (3232235777, 0x0a000001, 10.1, 010.0.0.1), which can be
+    // public. Only the plain dotted form above is trusted.
+    var last = h.slice(h.lastIndexOf(".") + 1)
+    if (/^(0x[0-9a-f]*|\d+)$/.test(last)) return false
+    if (!/^[a-z0-9.-]+$/.test(h)) return false
     if (/\.(local|lan|home|internal|localdomain)$/.test(h)) return true
-    if (h.indexOf(".") < 0) return true                        // bare LAN name
+    if (h.indexOf(".") < 0) return true             // bare LAN name
     return false
   }
 
